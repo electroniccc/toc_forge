@@ -69,7 +69,7 @@ def _log_timing(stage: str, started_at: float, **details: object) -> None:
 class BookmarkResult:
     """Named result returned by :func:`bookmark_pdf`."""
 
-    pdf_bookmarks_path: str
+    pdf_bookmarks_path: str | None
     time_cost: float
     toc_tree: list[dict]
     input_tokens: int = 0
@@ -122,7 +122,7 @@ def add_bookmarks_to_pdf(
     doc: pymupdf.Document,
     toc_tree: list[dict],
     page_offset: int,
-    output_path: str,
+    output_path: str | None,
     page_map: dict[str, int] | None = None,
     front_offset: int | None = None,
     arabic_segments: list[dict] | None = None,
@@ -188,6 +188,8 @@ def add_bookmarks_to_pdf(
 
     if not outline:
         raise EmptyTocError("目录中没有可解析页码的书签条目")
+    if output_path is None:
+        return skipped_titles
     doc.set_toc(outline)
     output_dir = os.path.dirname(os.path.abspath(output_path))
     os.makedirs(output_dir, exist_ok=True)
@@ -227,6 +229,7 @@ def bookmark_pdf(
     ocr_model_size: str = "server",
     toc_detect_max_page: int | None = None,
     output_filename: str | None = None,
+    write_bookmarked_pdf: bool = True,
 ) -> BookmarkResult:
     start_time = time.perf_counter()
     pdf_hash = compute_file_hash(input) if cache_dir else None
@@ -252,6 +255,7 @@ def bookmark_pdf(
             ocr_model_size=ocr_model_size,
             toc_detect_max_page=toc_detect_max_page,
             output_filename=output_filename,
+            write_bookmarked_pdf=write_bookmarked_pdf,
             pdf_hash=pdf_hash,
             start_time=start_time,
         )
@@ -282,6 +286,7 @@ def _bookmark_pdf_impl(
     ocr_model_size: str = "server",
     toc_detect_max_page: int | None = None,
     output_filename: str | None = None,
+    write_bookmarked_pdf: bool = True,
     *,
     pdf_hash: str | None = None,
     start_time: float | None = None,
@@ -685,7 +690,7 @@ def _bookmark_pdf_impl(
     _log_timing("release_ocr_model", stage_start)
 
     # add bookmarks to PDF
-    if not os.path.exists(output):
+    if write_bookmarked_pdf and not os.path.exists(output):
         os.makedirs(output)
     if output_filename is not None:
         if (
@@ -696,7 +701,9 @@ def _bookmark_pdf_impl(
         output_basename = output_filename
     else:
         output_basename = f"{Path(input).stem}_bookmarked.pdf"
-    pdf_bookmarks_path = os.path.join(output, output_basename)
+    pdf_bookmarks_path = (
+        os.path.join(output, output_basename) if write_bookmarked_pdf else None
+    )
     stage_start = time.perf_counter()
     skipped_titles = add_bookmarks_to_pdf(
         doc,

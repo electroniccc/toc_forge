@@ -16,6 +16,8 @@ Use it to **add bookmarks to scanned PDFs**, make a PDF table of contents clicka
 
 The source PDF is not overwritten. By default, the result is saved as `output/<original-name>_bookmarked.pdf`.
 
+Library callers that only need the detected `toc_tree` can pass `write_bookmarked_pdf=False` to `bookmark_pdf()`. This skips modifying and saving a PDF; `BookmarkResult.pdf_bookmarks_path` is then `None`. The CLI, GUI, and Web UI still write the bookmarked PDF by default.
+
 ## Features
 
 - **Automatic TOC detection:** finds single-page and multi-page tables of contents without requiring page numbers from the user.

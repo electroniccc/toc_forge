@@ -14,6 +14,8 @@ TOC Forge 可以自动识别 PDF 中已有的**目录页，并将目录转换为
 
 程序不会覆盖原始 PDF。默认输出为 `output/<原文件名>_bookmarked.pdf`。
 
+如果只需要识别出的 `toc_tree`，库调用方可向 `bookmark_pdf()` 传入 `write_bookmarked_pdf=False`。此时不会修改或保存 PDF，返回结果的 `pdf_bookmarks_path` 为 `None`；命令行、桌面和 Web 界面仍默认输出带书签的 PDF。
+
 ## 功能特点
 
 - **自动检测目录页：**无需手动填写目录页码，可以识别单页或连续多页目录。

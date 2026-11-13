@@ -73,6 +73,19 @@ class BookmarkWritingTests(unittest.TestCase):
 
         self.assertEqual(skipped, ["无法定位的分组"])
 
+    def test_toc_only_does_not_modify_or_save_malformed_source(self):
+        doc = self._document()
+        tree = [{"title": "第一章", "page_num": 1, "children": []}]
+        try:
+            with (
+                patch.object(doc, "set_toc", side_effect=RuntimeError("invalid key in dict")),
+                patch.object(doc, "save", side_effect=RuntimeError("invalid key in dict")),
+            ):
+                skipped = add_bookmarks_to_pdf(doc, tree, 0, None)
+            self.assertEqual(skipped, [])
+        finally:
+            doc.close()
+
 
 class CliOutcomeTests(unittest.TestCase):
     def test_toc_not_found_exits_nonzero_without_success_message(self):
